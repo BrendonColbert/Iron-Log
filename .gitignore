@@ -1,1 +1,3 @@
 iron-log-export-*.json
+data/
+__pycache__/

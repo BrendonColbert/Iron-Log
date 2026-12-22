@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iron Log</title>
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Iron Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<!-- ═══ SIGN IN ═══ -->
+<div id="login-screen" hidden>
+  <img src="icons/icon-192.png" alt="" width="84" height="84">
+  <h1>Iron Log</h1>
+  <form onsubmit="doLogin(event)">
+    <input type="text" name="username" value="iron-log" autocomplete="username" hidden>
+    <input type="password" id="inp-pass" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <div class="err-msg" id="login-err" role="alert"></div>
+    <button class="btn btn-primary" id="login-btn">Sign In</button>
+  </form>
+</div>
+
+<!-- ═══ APP ═══ -->
+<div id="app" hidden>
+  <header>
+    <h1 id="view-title">Workout</h1>
+    <button class="icon-btn" id="settings-btn" aria-label="Settings" onclick="openDlg('dlg-settings')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="sync-dot" id="sync-dot"></span></button>
+  </header>
+
+  <nav aria-label="Main">
+    <button data-view="log" onclick="showView('log')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12h8M5.5 7v10M8 5.5v13M16 5.5v13M18.5 7v10M3 10v4M21 10v4"/></svg><span>Workout</span></button>
+    <button data-view="history" onclick="showView('history')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7.5 15l4-4.5 3 2.5L20 7"/></svg><span>History</span></button>
+    <button data-view="exercises" onclick="showView('exercises')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg><span>Exercises</span></button>
+    <button data-view="food" onclick="showView('food')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M4 3v4.5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z"/></svg><span>Food</span></button>
+  </nav>
+
+  <main>
+    <!-- WORKOUT -->
+    <div id="view-log" class="view">
+      <div class="log-grid">
+        <section>
+          <div class="card">
+            <div class="form-field"><label for="sel-exercise">Exercise</label><select id="sel-exercise"></select></div>
+            <div class="row2">
+              <div class="form-field"><label for="inp-reps">Reps</label><input type="number" id="inp-reps" min="1" max="999" inputmode="numeric" placeholder="10"></div>
+              <div class="form-field"><label for="inp-weight">Weight (lb)</label><input type="number" id="inp-weight" min="0" step="2.5" inputmode="decimal" placeholder="135"></div>
+            </div>
+            <div id="rep-max-hint" class="rep-max-hint"></div>
+            <button class="btn btn-ghost" onclick="addSet()">Add Set</button>
+            <ul class="set-list" id="set-list"></ul>
+            <div class="form-field"><label for="inp-date">Date</label><input type="date" id="inp-date"></div>
+            <div class="form-field"><label for="inp-notes">Notes</label><input type="text" id="inp-notes" placeholder="Optional"></div>
+            <button class="btn btn-primary" onclick="logEntry()">Log Workout</button>
+          </div>
+        </section>
+        <section>
+          <h2 class="section-title" id="today-label">Today's Session</h2>
+          <div class="session-list" id="session-list"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- HISTORY -->
+    <div id="view-history" class="view">
+      <div class="stats-bar">
+        <div class="stat-cell"><div class="stat-val" id="stat-sessions">0</div><div class="stat-lbl">Sessions</div></div>
+        <div class="stat-cell"><div class="stat-val" id="stat-volume">0</div><div class="stat-lbl">Volume (lb)</div></div>
+        <div class="stat-cell"><div class="stat-val" id="stat-exercises">0</div><div class="stat-lbl">Exercises</div></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title" id="chart-title">Volume</h2>
+        <canvas id="vol-chart" role="img" aria-labelledby="chart-title"></canvas>
+      </div>
+      <div class="card history-controls">
+        <div class="form-field"><label for="filter-exercise">Exercise</label><select id="filter-exercise" onchange="renderHistory()"><option value="">All Exercises</option></select></div>
+        <div class="row2">
+          <div class="form-field"><label for="filter-from">From</label><input type="date" id="filter-from" onchange="renderHistory()"></div>
+          <div class="form-field"><label for="filter-to">To</label><input type="date" id="filter-to" onchange="renderHistory()"></div>
+        </div>
+        <button class="btn-text" onclick="clearFilters()">Clear filters</button>
+      </div>
+      <ul class="list" id="history-body"></ul>
+      <div class="empty" id="history-empty" style="display:none;">No matching entries.</div>
+    </div>
+
+    <!-- EXERCISES -->
+    <div id="view-exercises" class="view">
+      <div class="card add-exercise-form">
+        <div class="form-field"><label for="new-ex-name">New exercise</label><input type="text" id="new-ex-name" placeholder="Name"></div>
+        <div class="form-field"><label for="new-ex-cat">Category</label>
+          <select id="new-ex-cat"><option>Push</option><option>Pull</option><option>Legs</option><option>Core</option><option>Cardio</option><option>Other</option></select>
+        </div>
+        <button class="btn btn-primary" onclick="addExercise()">Add</button>
+      </div>
+      <div class="exercises-grid" id="exercises-grid"></div>
+    </div>
+
+    <!-- FOOD -->
+    <div id="view-food" class="view">
+      <div class="segmented" id="food-tabs">
+        <button data-tab="diary" onclick="showFoodTab('diary')">Diary</button>
+        <button data-tab="meals" onclick="showFoodTab('meals')">Meals</button>
+        <button data-tab="recipes" onclick="showFoodTab('recipes')">Recipes</button>
+        <button data-tab="foods" onclick="showFoodTab('foods')">Foods</button>
+      </div>
+      <div id="food-diary">
+        <div class="food-date">
+          <button class="icon-btn" onclick="shiftFoodDate(-1)" aria-label="Previous day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <input type="date" id="food-date" aria-label="Diary date" onchange="setFoodDate(this.value)">
+          <button class="icon-btn" onclick="shiftFoodDate(1)" aria-label="Next day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="stats-bar macro-bar" id="macro-bar"></div>
+        <div class="food-actions">
+          <button class="btn btn-primary" onclick="openScanner({kind:'diary',slot:defaultSlot()})">Scan Barcode</button>
+          <button class="btn btn-ghost" onclick="openGoals()">Targets</button>
+        </div>
+        <div id="diary-slots"></div>
+      </div>
+      <div id="food-library" style="display:none;">
+        <div class="food-date">
+          <input type="search" id="library-search" aria-label="Search" oninput="renderLibrary()">
+          <button class="btn btn-ghost" id="library-new" onclick="newFromLibrary()"></button>
+        </div>
+        <div class="exercises-grid" id="library-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ═══ SHEETS ═══ (a sheet that opens on top of another must come after it) -->
+<dialog id="dlg-settings" aria-label="Settings">
+  <div class="sheet-head"><span></span><h2>Settings</h2><button type="button" class="btn-text strong" onclick="closeDlg('dlg-settings')">Done</button></div>
+  <div class="list">
+    <div class="list-row"><span class="food-main">Sync</span><span class="detail" id="sync-text" role="status"></span></div>
+    <button class="list-row tint" onclick="sync(true)">Sync Now</button>
+  </div>
+  <div class="list">
+    <button class="list-row tint" onclick="exportData()">Export All Data</button>
+    <button class="list-row tint" onclick="openDlg('dlg-import')">Import from GitHub</button>
+  </div>
+  <div class="list"><button class="list-row danger" onclick="signOut()">Sign Out</button></div>
+</dialog>
+
+<dialog id="dlg-import" aria-label="Import from GitHub">
+  <form onsubmit="importFromGithub(event)">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="closeDlg('dlg-import')">Cancel</button><h2>Import</h2><button class="btn-text strong" id="imp-btn">Import</button></div>
+  <p class="dlg-note">Copies your workouts and food from the old GitHub version. Use the same token and passphrase you signed in with there. They aren't saved.</p>
+  <div class="form-field"><label for="imp-token">GitHub token</label><input type="password" id="imp-token" autocomplete="off" required></div>
+  <div class="form-field"><label for="imp-pass">Passphrase</label><input type="password" id="imp-pass" autocomplete="off" required></div>
+  <p class="dlg-note" id="imp-msg" role="status"></p>
+  </form>
+</dialog>
+
+<dialog id="dlg-builder" aria-labelledby="builder-title">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="cancelBuilder()">Cancel</button><h2 id="builder-title"></h2><button type="button" class="btn-text strong" onclick="saveBuilder()">Save</button></div>
+  <div class="form-field"><label for="builder-name">Name</label><input type="text" id="builder-name" placeholder="Overnight oats"></div>
+  <div class="card-label">Ingredients</div>
+  <div class="dlg-list" id="builder-items"></div>
+  <div class="slot-actions">
+    <button class="btn-text" onclick="openPicker({kind:'draft'})">Add ingredient</button>
+    <button class="btn-text" onclick="openScanner({kind:'draft'})">Scan</button>
+  </div>
+  <div class="dlg-total" id="builder-total"></div>
+  <div id="builder-recipe">
+    <div class="form-field"><label for="builder-servings">Servings it makes</label><input type="number" id="builder-servings" min="0" step="any" inputmode="decimal" oninput="renderBuilder()"></div>
+    <div class="form-field"><label for="builder-notes">Instructions</label><textarea id="builder-notes" rows="4" placeholder="Optional"></textarea></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-picker" aria-labelledby="picker-title">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="closeDlg('dlg-picker')">Cancel</button><h2 id="picker-title"></h2><span></span></div>
+  <input type="search" id="picker-search" placeholder="Search saved food" aria-label="Search" oninput="renderPicker()">
+  <div class="dlg-list" id="picker-list"></div>
+  <div class="dlg-actions">
+    <button class="btn btn-ghost" onclick="openFoodForm({name:$id('picker-search').value.trim()},{add:true})">New Food</button>
+    <button class="btn btn-ghost" onclick="openScanner()">Scan Barcode</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-scan" aria-label="Scan barcode">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="closeDlg('dlg-scan')">Cancel</button><h2>Scan Barcode</h2><span></span></div>
+  <video id="scan-video" playsinline muted></video>
+  <p class="dlg-note" id="scan-msg" role="status"></p>
+  <div class="form-field"><label for="scan-manual">Or type the number</label><input type="text" id="scan-manual" inputmode="numeric" autocomplete="off"></div>
+  <button class="btn btn-ghost" onclick="submitManualBarcode()">Look Up</button>
+</dialog>
+
+<dialog id="dlg-amount" aria-labelledby="amount-title">
+  <div class="sheet-head"><button type="button" class="btn-text danger" onclick="removeAmountItem()">Remove</button><h2 id="amount-title"></h2><button type="button" class="btn-text strong" onclick="saveAmount()">Done</button></div>
+  <div class="amount-name" id="amount-name"></div>
+  <div class="dlg-total" id="amount-preview"></div>
+  <div class="row2">
+    <div class="form-field"><label for="amount-qty">Amount</label><input type="number" id="amount-qty" min="0" step="any" inputmode="decimal" oninput="updateAmountPreview()"></div>
+    <div class="form-field"><label for="amount-unit">Unit</label><select id="amount-unit" onchange="changeAmountUnit()"></select></div>
+  </div>
+  <div class="form-field" id="amount-slot-field"><label for="amount-slot">Meal</label><select id="amount-slot"></select></div>
+  <button class="btn-text" id="amount-fix" onclick="fixNutrition()">Edit nutrition facts</button>
+</dialog>
+
+<dialog id="dlg-food" aria-labelledby="ff-title">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="closeDlg('dlg-food')">Cancel</button><h2 id="ff-title"></h2><button type="button" class="btn-text strong" onclick="saveFoodForm()">Save</button></div>
+  <p class="dlg-note" id="ff-note"></p>
+  <div class="form-field"><label for="ff-name">Name</label><input type="text" id="ff-name"></div>
+  <div class="form-field"><label for="ff-serving">Serving description</label><input type="text" id="ff-serving" placeholder="Optional, such as 1 cup"></div>
+  <div class="row2">
+    <div class="form-field"><label for="ff-grams">Serving size</label><input type="number" id="ff-grams" min="0" step="any" inputmode="decimal" placeholder="40"></div>
+    <div class="form-field"><label for="ff-unit">Unit</label><select id="ff-unit"><option>g</option><option>ml</option></select></div>
+  </div>
+  <h3 class="card-title">Per serving</h3>
+  <div class="row2">
+    <div class="form-field"><label for="ff-kcal">Calories</label><input type="number" id="ff-kcal" min="0" step="any" inputmode="decimal" placeholder="From macros"></div>
+    <div class="form-field"><label for="ff-p">Protein (g)</label><input type="number" id="ff-p" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+    <div class="form-field"><label for="ff-c">Carbs (g)</label><input type="number" id="ff-c" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+    <div class="form-field"><label for="ff-f">Fat (g)</label><input type="number" id="ff-f" min="0" step="any" inputmode="decimal" placeholder="0"></div>
+  </div>
+</dialog>
+
+<dialog id="dlg-goals" aria-label="Daily targets">
+  <div class="sheet-head"><button type="button" class="btn-text" onclick="closeDlg('dlg-goals')">Cancel</button><h2>Daily Targets</h2><button type="button" class="btn-text strong" onclick="saveGoals()">Save</button></div>
+  <p class="dlg-note">Leave any of these blank to skip it.</p>
+  <div class="row2">
+    <div class="form-field"><label for="goal-kcal">Calories</label><input type="number" id="goal-kcal" min="0" step="any" inputmode="decimal"></div>
+    <div class="form-field"><label for="goal-p">Protein (g)</label><input type="number" id="goal-p" min="0" step="any" inputmode="decimal"></div>
+    <div class="form-field"><label for="goal-c">Carbs (g)</label><input type="number" id="goal-c" min="0" step="any" inputmode="decimal"></div>
+    <div class="form-field"><label for="goal-f">Fat (g)</label><input type="number" id="goal-f" min="0" step="any" inputmode="decimal"></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+<script src="nutrition.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

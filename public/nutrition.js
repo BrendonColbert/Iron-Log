@@ -99,14 +99,14 @@ function renderDiary() {
   $id('food-date').value = foodDate;
   const day = nutrition.log.filter(e => e.date === foodDate);
   const tot = sumItems(day), goals = nutrition.goals;
-  const cells = [['kcal','Calories','','var(--accent)'],['p','Protein','g','#47b3ff'],['c','Carbs','g','#ffcc47'],['f','Fat','g','var(--accent2)']];
+  const cells = [['kcal','Calories','','var(--c-kcal)'],['p','Protein','g','var(--c-p)'],['c','Carbs','g','var(--c-c)'],['f','Fat','g','var(--c-f)']];
   $id('macro-bar').innerHTML = cells.map(([k,lbl,u,col]) => {
     const goal = goals[k], pct = goal ? Math.min(100, tot[k]/goal*100) : 0;
     const left = goal ? Math.round(goal - tot[k]) : null;
     return `<div class="stat-cell">
-      <div class="stat-val" style="color:${col}">${Math.round(tot[k]).toLocaleString()}${u}</div>
+      <div class="stat-val">${Math.round(tot[k]).toLocaleString()}${u}</div>
       <div class="stat-lbl">${lbl}</div>
-      ${goal ? `<div class="macro-track"><div style="width:${pct}%;background:${col}"></div></div>
+      ${goal ? `<div class="macro-track" aria-hidden="true"><div style="width:${pct}%;background:${col}"></div></div>
       <div class="macro-goal">${left >= 0 ? `${left.toLocaleString()}${u} left` : `${(-left).toLocaleString()}${u} over`} of ${goal.toLocaleString()}${u}</div>` : ''}
     </div>`;
   }).join('');
@@ -120,8 +120,8 @@ function renderDiary() {
       </div>
       ${items.map(itemRow).join('')}
       <div class="slot-actions">
-        <button class="btn btn-ghost btn-sm" onclick="openPicker({kind:'diary',slot:'${slot}'})">+ Add</button>
-        ${items.length ? `<button class="btn btn-ghost btn-sm" onclick="saveSlotAsMeal('${slot}')">Save as meal</button>` : ''}
+        <button class="btn-text" onclick="openPicker({kind:'diary',slot:'${slot}'})">Add food</button>
+        ${items.length ? `<button class="btn-text" onclick="saveSlotAsMeal('${slot}')">Save as meal</button>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -152,7 +152,7 @@ function renderLibrary() {
   const q = $id('library-search').value.trim().toLowerCase();
   const list = nutrition[foodTab].filter(x => x.name.toLowerCase().includes(q)).sort((a,b) => a.name.localeCompare(b.name));
   const one = {foods:'food',meals:'meal',recipes:'recipe'}[foodTab];
-  $id('library-new').textContent = `+ New ${one}`;
+  $id('library-new').textContent = `New ${one}`;
   $id('library-search').placeholder = `Search ${foodTab}`;
   const hint = {
     foods:'Foods you scan or create are kept here.',
@@ -167,11 +167,11 @@ function renderLibrary() {
     return `<div class="exercise-card">
       <div class="exercise-card-name">${esc(x.name)}</div>
       <div class="food-sub" style="margin-bottom:8px;">${esc(sub)}</div>
-      <div class="exercise-card-stat">${Math.round(t.kcal)} kcal · ${macroStr(t)}</div>
+      <div class="exercise-card-stat"><strong>${Math.round(t.kcal)} kcal</strong> · ${macroStr(t)}</div>
       <div class="exercise-card-actions">
         <button onclick="logFromLibrary('${x.id}')">Log</button>
         <button onclick="editFromLibrary('${x.id}')">Edit</button>
-        <button onclick="deleteFromLibrary('${x.id}')">Delete</button>
+        <button class="danger" onclick="deleteFromLibrary('${x.id}')">Delete</button>
       </div>
     </div>`;
   }).join('') : `<div class="empty">${q ? 'No matches.' : `No ${foodTab} yet.<br>${hint}`}</div>`;
@@ -254,6 +254,14 @@ function pickSource(kind, id) {
   openAmount(item.id, true);
 }
 
+// Syncing can replace the data while a sheet is open; point it at the new copy.
+function relinkOpenItems() {
+  const fresh = i => (i && nutrition.log.find(x => x.id === i.id)) || i;
+  if (pickCtx?.kind !== 'diary') return;
+  amountRef = fresh(amountRef);
+  if (foodForm?.item) foodForm.item = fresh(foodForm.item);
+}
+
 // ── Amount sheet ──────────────────────────────
 function openAmount(id, justAdded=false) {
   // Rows are only tappable in the diary or, while it is open, the builder.
@@ -261,7 +269,7 @@ function openAmount(id, justAdded=false) {
   amountRef = ctxItems().find(i => i.id === id);
   if (!amountRef) return;
   const i = amountRef, byWeight = isWeightBased(i);
-  $id('amount-title').textContent = justAdded ? 'Added ✓ — adjust amount?' : 'Edit amount';
+  $id('amount-title').textContent = justAdded ? 'Added' : 'Edit amount';
   $id('amount-name').textContent  = i.name;
   $id('amount-unit').innerHTML =
     (byWeight ? '' : `<option value="serving">× ${esc(i.serving)}</option>`) +
@@ -404,7 +412,7 @@ function saveBuilder() {
   if (existing) Object.assign(existing, vals); else list.push({id:uid(), used:Date.now(), ...vals});
   closeDlg('dlg-builder');
   saveAll(); renderFood();
-  toastMsg(draft.kind === 'recipe' ? 'Recipe saved ✓' : 'Meal saved ✓');
+  toastMsg(draft.kind === 'recipe' ? 'Recipe saved' : 'Meal saved');
 }
 function cancelBuilder() {
   if (draftState() !== draftOrig && !confirm('Discard your changes?')) return;
