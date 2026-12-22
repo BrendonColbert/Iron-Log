@@ -52,9 +52,9 @@
   .login-divider{border:none;border-top:1px solid var(--border);margin:4px 0;}
   .field{display:flex;flex-direction:column;gap:6px;}
   .field label,.card-label{font-family:'DM Mono',monospace;font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
-  input,select{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;padding:10px 12px;transition:border-color 0.2s;outline:none;-webkit-appearance:none;}
+  input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;padding:10px 12px;transition:border-color 0.2s;outline:none;-webkit-appearance:none;}
   input[type="checkbox"]{width:auto;-webkit-appearance:checkbox;appearance:checkbox;background:none;border:none;padding:0;cursor:pointer;}
-  input:focus,select:focus{border-color:var(--accent);}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);}
   select option{background:var(--surface2);}
   .err-msg{font-family:'DM Mono',monospace;font-size:0.68rem;color:var(--danger);min-height:1em;}
 
@@ -159,8 +159,51 @@
   #toast.show{transform:translateY(0);opacity:1;}
   #toast.err{background:var(--danger);color:#fff;}
 
+  /* FOOD */
+  .food-tabs{display:flex;gap:6px;margin-bottom:20px;overflow-x:auto;}
+  .food-tabs button{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:3px;color:var(--muted);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:1px;text-transform:uppercase;padding:10px 8px;cursor:pointer;}
+  .food-tabs button.active{color:var(--accent);border-color:var(--accent);}
+  .food-date{display:flex;gap:8px;margin-bottom:16px;}
+  .food-date .btn{width:auto;margin:0;}
+  .food-date input{flex:1;min-width:0;text-align:center;}
+  .stats-bar.macro-bar{grid-template-columns:repeat(4,1fr);margin-bottom:16px;}
+  .macro-bar .stat-cell{padding:14px 8px;min-width:0;}
+  .macro-track{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin:10px 4px 6px;}
+  .macro-track div{height:100%;}
+  .macro-goal{font-family:'DM Mono',monospace;font-size:0.6rem;color:#999;}
+  .food-actions{display:flex;gap:12px;margin-bottom:20px;}
+  .food-actions .btn-ghost{width:auto;margin:0;}
+  .slot-card{padding:16px;margin-bottom:12px;}
+  .slot-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .slot-kcal{font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--accent2);}
+  .slot-actions{display:flex;gap:8px;margin-top:10px;}
+  .slot-actions .btn{width:auto;margin:0;}
+  .food-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:3px;color:var(--text);font-family:'DM Sans',sans-serif;padding:10px 12px;margin-bottom:6px;cursor:pointer;}
+  .food-row:hover,.food-row:focus-visible{border-color:var(--accent);outline:none;}
+  .food-main{flex:1;min-width:0;}
+  .food-name{display:block;font-size:0.92rem;overflow-wrap:anywhere;}
+  .food-sub{display:block;font-family:'DM Mono',monospace;font-size:0.68rem;color:#999;margin-top:3px;overflow-wrap:anywhere;}
+  .food-kcal{font-family:'DM Mono',monospace;font-size:0.9rem;color:var(--accent);}
+
+  /* DIALOGS */
+  dialog{margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:20px;}
+  dialog::backdrop{background:rgba(0,0,0,0.7);}
+  dialog input,dialog select,dialog textarea{font-size:16px;} /* below 16px iOS zooms on focus */
+  .dlg-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:2px;margin-bottom:12px;}
+  .dlg-note{font-family:'DM Mono',monospace;font-size:0.72rem;line-height:1.6;color:#999;margin-bottom:14px;}
+  .dlg-actions{display:flex;gap:10px;margin-top:16px;}
+  .dlg-actions .btn{flex:1;width:auto;margin:0;padding:12px 10px;}
+  .dlg-list{max-height:45dvh;overflow-y:auto;margin:12px 0;}
+  .dlg-total{font-family:'DM Mono',monospace;font-size:0.82rem;color:var(--accent);margin:12px 0;}
+  #scan-video{width:100%;aspect-ratio:4/3;object-fit:cover;background:#000;border-radius:4px;display:block;margin-bottom:12px;}
+
   @media(max-width:680px){
     main{padding:16px;}
+    nav{overflow-x:auto;}
+    nav button{flex-shrink:0;}
+    .macro-bar .stat-val{font-size:1.5rem;}
+    .macro-bar .stat-lbl{letter-spacing:1px;}
+    .stats-bar.macro-bar{grid-template-columns:repeat(4,1fr);}
     .log-grid{grid-template-columns:1fr;}
     header{padding:12px 16px;flex-wrap:wrap;}
     nav{padding:0 16px;}
@@ -174,7 +217,7 @@
 <!-- ═══ LOGIN ═══ -->
 <div id="login-screen">
   <div class="login-logo">IRON LOG</div>
-  <div class="login-sub">Weightlifting Tracker</div>
+  <div class="login-sub">Lifting &amp; Nutrition Tracker</div>
 
   <div class="login-card">
     <div class="login-card-title">Sign In</div>
@@ -204,7 +247,7 @@
 <div id="app" style="display:none;">
   <header>
     <h1>IRON LOG</h1>
-    <span class="tagline">Weightlifting Tracker</span>
+    <span class="tagline">Lifting &amp; Nutrition Tracker</span>
     <button class="sync-btn" id="sync-btn" onclick="syncToGist(true)">
       <span class="sync-dot" id="sync-dot"></span>
       <span id="sync-label">Synced</span>
@@ -216,6 +259,7 @@
     <button class="active" onclick="showView('log')">Log Workout</button>
     <button onclick="showView('history')">History</button>
     <button onclick="showView('exercises')">Exercises</button>
+    <button onclick="showView('food')">Food</button>
   </nav>
 
   <main>
@@ -287,8 +331,134 @@
       </div>
       <div class="exercises-grid" id="exercises-grid"></div>
     </div>
+
+    <!-- FOOD -->
+    <div id="view-food" class="view">
+      <div class="food-tabs" id="food-tabs">
+        <button data-tab="diary" onclick="showFoodTab('diary')">Diary</button>
+        <button data-tab="meals" onclick="showFoodTab('meals')">Meals</button>
+        <button data-tab="recipes" onclick="showFoodTab('recipes')">Recipes</button>
+        <button data-tab="foods" onclick="showFoodTab('foods')">Foods</button>
+      </div>
+      <div id="food-diary">
+        <div class="food-date">
+          <button class="btn btn-ghost" onclick="shiftFoodDate(-1)" aria-label="Previous day">‹</button>
+          <input type="date" id="food-date" aria-label="Diary date" onchange="setFoodDate(this.value)">
+          <button class="btn btn-ghost" onclick="shiftFoodDate(1)" aria-label="Next day">›</button>
+        </div>
+        <div class="stats-bar macro-bar" id="macro-bar"></div>
+        <div class="food-actions">
+          <button class="btn btn-primary" onclick="openScanner({kind:'diary',slot:defaultSlot()})">Scan Barcode</button>
+          <button class="btn btn-ghost" onclick="openGoals()">Targets</button>
+        </div>
+        <div id="diary-slots"></div>
+      </div>
+      <div id="food-library" style="display:none;">
+        <div class="food-date">
+          <input type="text" id="library-search" aria-label="Search" style="text-align:left;" oninput="renderLibrary()">
+          <button class="btn btn-ghost" id="library-new" onclick="newFromLibrary()"></button>
+        </div>
+        <div class="exercises-grid" id="library-list"></div>
+      </div>
+    </div>
   </main>
 </div>
+
+<!-- ═══ FOOD DIALOGS ═══ -->
+<dialog id="dlg-builder">
+  <div class="dlg-title" id="builder-title"></div>
+  <div class="form-field"><label for="builder-name">Name</label><input type="text" id="builder-name" placeholder="e.g. Overnight oats"></div>
+  <div class="card-label">Ingredients</div>
+  <div class="dlg-list" id="builder-items"></div>
+  <div class="slot-actions">
+    <button class="btn btn-ghost btn-sm" onclick="openPicker({kind:'draft'})">+ Add</button>
+    <button class="btn btn-ghost btn-sm" onclick="openScanner({kind:'draft'})">Scan</button>
+  </div>
+  <div class="dlg-total" id="builder-total"></div>
+  <div id="builder-recipe">
+    <div class="form-field"><label for="builder-servings">Servings it makes</label><input type="number" id="builder-servings" min="0" step="any" inputmode="decimal" oninput="renderBuilder()"></div>
+    <div class="form-field"><label for="builder-notes">Instructions (optional)</label><textarea id="builder-notes" rows="4"></textarea></div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-ghost" onclick="cancelBuilder()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveBuilder()">Save</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-picker">
+  <div class="dlg-title" id="picker-title"></div>
+  <input type="text" id="picker-search" placeholder="Search saved foods, meals, recipes" aria-label="Search" oninput="renderPicker()">
+  <div class="dlg-list" id="picker-list"></div>
+  <div class="slot-actions">
+    <button class="btn btn-ghost btn-sm" onclick="openScanner()">Scan barcode</button>
+    <button class="btn btn-ghost btn-sm" onclick="openFoodForm({name:$id('picker-search').value.trim()},{add:true})">+ New food</button>
+  </div>
+  <div class="dlg-actions"><button class="btn btn-ghost" onclick="closeDlg('dlg-picker')">Close</button></div>
+</dialog>
+
+<dialog id="dlg-scan">
+  <div class="dlg-title">Scan Barcode</div>
+  <video id="scan-video" playsinline muted></video>
+  <div class="dlg-note" id="scan-msg" role="status"></div>
+  <div class="form-field"><label for="scan-manual">Or type the number</label><input type="text" id="scan-manual" inputmode="numeric" autocomplete="off"></div>
+  <div class="dlg-actions">
+    <button class="btn btn-ghost" onclick="closeDlg('dlg-scan')">Close</button>
+    <button class="btn btn-primary" onclick="submitManualBarcode()">Look up</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-amount">
+  <div class="dlg-title" id="amount-title"></div>
+  <div class="form-field" id="amount-name" style="overflow-wrap:anywhere;"></div>
+  <div class="row2">
+    <div class="form-field"><label for="amount-qty">Amount</label><input type="number" id="amount-qty" min="0" step="any" inputmode="decimal" oninput="updateAmountPreview()"></div>
+    <div class="form-field"><label for="amount-unit">Unit</label><select id="amount-unit" onchange="changeAmountUnit()"></select></div>
+  </div>
+  <div class="form-field" id="amount-slot-field"><label for="amount-slot">Meal</label><select id="amount-slot"></select></div>
+  <div class="dlg-total" id="amount-preview"></div>
+  <button class="btn btn-ghost btn-sm" id="amount-fix" style="width:auto;margin:0;" onclick="fixNutrition()">Edit nutrition facts</button>
+  <div class="dlg-actions">
+    <button class="btn btn-danger" onclick="removeAmountItem()">Remove</button>
+    <button class="btn btn-primary" onclick="saveAmount()">Done</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-food">
+  <div class="dlg-title" id="ff-title"></div>
+  <div class="dlg-note" id="ff-note"></div>
+  <div class="form-field"><label for="ff-name">Name</label><input type="text" id="ff-name"></div>
+  <div class="form-field"><label for="ff-serving">Serving (optional)</label><input type="text" id="ff-serving" placeholder="e.g. 1 cup"></div>
+  <div class="row2">
+    <div class="form-field"><label for="ff-grams">Serving size</label><input type="number" id="ff-grams" min="0" step="any" inputmode="decimal" placeholder="40"></div>
+    <div class="form-field"><label for="ff-unit">Unit</label><select id="ff-unit"><option>g</option><option>ml</option></select></div>
+  </div>
+  <div class="card-label" style="margin-bottom:10px;">Per serving</div>
+  <div class="row2">
+    <div class="form-field"><label for="ff-kcal">Calories</label><input type="number" id="ff-kcal" min="0" step="any" inputmode="decimal" placeholder="Auto from macros"></div>
+    <div class="form-field"><label for="ff-p">Protein (g)</label><input type="number" id="ff-p" min="0" step="any" inputmode="decimal"></div>
+    <div class="form-field"><label for="ff-c">Carbs (g)</label><input type="number" id="ff-c" min="0" step="any" inputmode="decimal"></div>
+    <div class="form-field"><label for="ff-f">Fat (g)</label><input type="number" id="ff-f" min="0" step="any" inputmode="decimal"></div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-ghost" onclick="closeDlg('dlg-food')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveFoodForm()">Save</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-goals">
+  <div class="dlg-title">Daily Targets</div>
+  <div class="dlg-note">Leave any blank to skip it.</div>
+  <div class="row2">
+    <div class="form-field"><label for="goal-kcal">Calories</label><input type="number" id="goal-kcal" min="0" inputmode="numeric"></div>
+    <div class="form-field"><label for="goal-p">Protein (g)</label><input type="number" id="goal-p" min="0" inputmode="numeric"></div>
+    <div class="form-field"><label for="goal-c">Carbs (g)</label><input type="number" id="goal-c" min="0" inputmode="numeric"></div>
+    <div class="form-field"><label for="goal-f">Fat (g)</label><input type="number" id="goal-f" min="0" inputmode="numeric"></div>
+  </div>
+  <div class="dlg-actions">
+    <button class="btn btn-ghost" onclick="closeDlg('dlg-goals')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveGoals()">Save</button>
+  </div>
+</dialog>
 
 <div id="toast"></div>
 
@@ -427,7 +597,7 @@ async function doLogin() {
 
     if(gistId) {
       const gist = await ghFetch(`https://api.github.com/gists/${gistId}`, 'GET', null, pat);
-      const raw  = gist.files[GIST_FILENAME]?.content || '';
+      const raw  = await readGistFile(gist);
       // Format: SALT:<32-byte-hex>\nDATA:<encrypted-hex>
       const saltMatch = raw.match(/^SALT:([0-9a-f]{64})/);
       const dataMatch = raw.match(/\nDATA:([0-9a-f]+)$/);
@@ -454,10 +624,12 @@ async function doLogin() {
       const parsed = JSON.parse(plaintext);
       exercises = parsed.exercises || [];
       entries   = parsed.entries   || [];
+      nutrition = normalizeNutrition(parsed.nutrition);
     } else {
       // New gist — seed defaults and save
       exercises = DEFAULT_EXERCISES.map(e => ({...e, id: uid()}));
       entries   = [];
+      nutrition = normalizeNutrition();
       await saveGist(saltHex);
     }
 
@@ -476,7 +648,7 @@ function lockApp() {
   cryptoKey = null;
   ghToken   = null;
   sessionStorage.removeItem('il_pat');
-  exercises = []; entries = [];
+  exercises = []; entries = []; nutrition = normalizeNutrition();
   document.getElementById('inp-pass').value = '';
   document.getElementById('app').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
@@ -500,7 +672,7 @@ function launchApp() {
 // It is NOT secret — only the passphrase is.
 async function saveGist(saltHex) {
   if(!cryptoKey || !ghToken) return;
-  const plaintext = JSON.stringify({ exercises, entries });
+  const plaintext = JSON.stringify({ exercises, entries, nutrition });
   const encrypted = await encrypt(cryptoKey, plaintext);
   const content   = `SALT:${saltHex}\nDATA:${encrypted}`;
 
@@ -520,10 +692,21 @@ async function saveGist(saltHex) {
   }
 }
 
+// The API cuts file content off at ~1 MB; the full text is at raw_url.
+// (syncToGist only needs the salt at the start, so it can skip this.)
+async function readGistFile(gist) {
+  const file = gist.files[GIST_FILENAME];
+  if(!file) return '';
+  if(!file.truncated) return file.content || '';
+  const r = await fetch(file.raw_url);
+  if(!r.ok) throw new Error(`GitHub ${r.status}`);
+  return r.text();
+}
+
 async function syncToGist(showFeedback = true) {
   if(!cryptoKey || !ghToken) return;
   const h = dataHash();
-  if(h === lastHash && !showFeedback) return;
+  if(h === lastHash && !showFeedback) { setSyncStatus('ok'); return; }
   setSyncStatus('syncing');
   try {
     // We need the salt — fetch it from the existing gist
@@ -555,14 +738,13 @@ function scheduleSave() {
 function saveAll() { scheduleSave(); }
 
 function dataHash() {
-  return entries.length + '_' + exercises.length + '_' +
-    entries.map(e => e.id + e.ts + e.exId).join(',');
+  return JSON.stringify([exercises, entries, nutrition]);
 }
 
 window.addEventListener('beforeunload', e => {
   if(dataHash() !== lastHash) {
     e.preventDefault();
-    e.returnValue = 'You have unsaved workout data. Wait for the sync to complete before closing.';
+    e.returnValue = 'You have unsaved data. Wait for the sync to complete before closing.';
   }
 });
 
@@ -598,11 +780,12 @@ function showView(name) {
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
   document.getElementById('view-'+name).classList.add('active');
-  ['log','history','exercises'].forEach((n,i)=>{
+  ['log','history','exercises','food'].forEach((n,i)=>{
     if(n===name) document.querySelectorAll('nav button')[i].classList.add('active');
   });
   if(name==='history'){ populateFilterEx(); renderHistory(); renderChart(); }
   if(name==='exercises') renderExercises();
+  if(name==='food'){ rollFoodDate(); renderFood(); }
   if(name==='log'){ populateExerciseSelect(); renderTodaySession(); }
 }
 
@@ -619,7 +802,9 @@ function populateExerciseSelect() {
   if(cur) sel.value=cur;
 }
 
-function todayStr(){ return new Date().toISOString().slice(0,10); }
+// Local calendar date — toISOString() is UTC and flips to tomorrow in the evening.
+function localDateStr(d){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function todayStr(){ return localDateStr(new Date()); }
 
 function epley1RM(weight, reps) { return reps === 1 ? weight : weight * (1 + reps / 30); }
 function epleyAtReps(orm, reps)  { return reps === 1 ? orm : orm / (1 + reps / 30); }
@@ -810,7 +995,8 @@ function exportData() {
       exercise: e.exName,
       notes: e.notes || '',
       sets: e.sets.map(s => ({ reps: s.reps, weight: s.weight > 0 ? s.weight : 'BW' }))
-    }))
+    })),
+    nutrition
   };
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
   const url  = URL.createObjectURL(blob);
@@ -1034,6 +1220,9 @@ function fmtTime(ts){ if(!ts)return''; return new Date(ts).toLocaleTimeString([]
 let toastTimer;
 function toastMsg(msg, isErr=false) {
   const el=document.getElementById('toast');
+  // Modal dialogs cover everything outside them, so show the toast in the top one.
+  const host=[...document.querySelectorAll('dialog[open]')].pop()||document.body;
+  if(el.parentElement!==host) host.appendChild(el);
   el.textContent=msg; el.className=isErr?'err':'';
   el.classList.add('show');
   clearTimeout(toastTimer);
@@ -1044,5 +1233,6 @@ window.addEventListener('resize',()=>{
   if(document.querySelector('#view-history.active')) renderChart(filteredEntries());
 });
 </script>
+<script src="nutrition.js"></script>
 </body>
 </html>
